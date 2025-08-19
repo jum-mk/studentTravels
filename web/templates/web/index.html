@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentFly - Discounted Student Travel Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="bi bi-airplane-fill"></i> StudentFly
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="offers.html">Browse Offers</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="student-login.html">Student Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="advertiser-login.html">Advertiser Portal</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="moderator-login.html">Moderator</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section py-5 mt-5">
+        <div class="container">
+            <div class="row align-items-center min-vh-50">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">Student Travel Made Affordable</h1>
+                    <p class="lead mb-4">Exclusive discounts on domestic flights and accommodation packages designed specifically for Australian university students.</p>
+
+                    <!-- Quick Search Form -->
+                    <div class="card shadow-lg">
+                        <div class="card-body p-4">
+                            <h5 class="card-title mb-3">Find Your Next Adventure</h5>
+                            <form id="quickSearchForm">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">From</label>
+                                        <input type="text" class="form-control" id="searchFrom" placeholder="City or Airport">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">To</label>
+                                        <input type="text" class="form-control" id="searchTo" placeholder="City or Airport">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Departure Date</label>
+                                        <input type="date" class="form-control" id="searchDepartDate">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Return Date</label>
+                                        <input type="date" class="form-control" id="searchReturnDate">
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="includeAccommodation">
+                                            <label class="form-check-label" for="includeAccommodation">
+                                                Include Accommodation
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                                            <i class="bi bi-search"></i> Search Deals
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://via.placeholder.com/600x400" alt="Travel" class="img-fluid rounded shadow">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Why Choose StudentFly?</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-percent display-4 text-primary"></i>
+                        </div>
+                        <h4>Exclusive Student Discounts</h4>
+                        <p>Access deals available only to verified university students with up to 50% off regular prices.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-shield-check display-4 text-primary"></i>
+                        </div>
+                        <h4>Verified Advertisers</h4>
+                        <p>All travel deals are reviewed and verified by our moderation team for authenticity.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-house-door display-4 text-primary"></i>
+                        </div>
+                        <h4>Complete Packages</h4>
+                        <p>Find flights with accommodation bundles for the ultimate hassle-free student getaway.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Destinations -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Popular Student Destinations</h2>
+            <div class="row g-4" id="popularDestinations">
+                <!-- Destinations will be loaded dynamically -->
+                <div class="col-md-3">
+                    <div class="card destination-card">
+                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Sydney">
+                        <div class="card-body">
+                            <h5 class="card-title">Sydney</h5>
+                            <p class="card-text">From $89</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card destination-card">
+                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Melbourne">
+                        <div class="card-body">
+                            <h5 class="card-title">Melbourne</h5>
+                            <p class="card-text">From $79</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card destination-card">
+                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Brisbane">
+                        <div class="card-body">
+                            <h5 class="card-title">Brisbane</h5>
+                            <p class="card-text">From $95</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card destination-card">
+                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Perth">
+                        <div class="card-body">
+                            <h5 class="card-title">Perth</h5>
+                            <p class="card-text">From $149</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-5 bg-primary text-white">
+        <div class="container text-center">
+            <h2 class="mb-4">Ready to Start Your Journey?</h2>
+            <p class="lead mb-4">Join thousands of students saving on their travel adventures</p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="student-register.html" class="btn btn-light btn-lg">Sign Up as Student</a>
+                <a href="offers.html" class="btn btn-outline-light btn-lg">Browse Offers</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>StudentFly</h5>
+                    <p>Your trusted partner for student travel in Australia</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="about.html" class="text-white-50">About Us</a></li>
+                        <li><a href="contact.html" class="text-white-50">Contact</a></li>
+                        <li><a href="terms.html" class="text-white-50">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Connect</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white-50"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-white-50"><i class="bi bi-twitter"></i></a>
+                        <a href="#" class="text-white-50"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-3">
+            <p class="text-center mb-0">&copy; 2024 StudentFly. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
