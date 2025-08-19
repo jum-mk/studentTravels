@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}Reply to Enquiry - Advertiser{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'advertiser_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'advertiser_enquiries' %}">Enquiries</a></li>
+            <li class="breadcrumb-item active">Reply</li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Enquiry Details Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-chat-dots"></i> Enquiry Details</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Subject and Type -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h5>{{ enquiry.subject }}</h5>
+                            <span class="badge {% if enquiry.enquiry_type == 'public' %}bg-info{% else %}bg-secondary{% endif %}">
+                            {{ enquiry.enquiry_type|title }} Enquiry
+                        </span>
+                            {% if enquiry.is_replied %}
+                                <span class="badge bg-success ms-2"><i class="bi bi-check-circle"></i> Replied</span>
+                            {% else %}
+                                <span class="badge bg-warning ms-2">Awaiting Reply</span>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">
+                            <i class="bi bi-clock"></i> {{ enquiry.created_at|date:"M d, Y g:i A" }}
+                        </small>
+                    </div>
+
+                    <!-- Student Information -->
+                    <div class="bg-light p-3 rounded mb-3">
+                        <h6 class="mb-2">From Student:</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1">
+                                    <strong>Name:</strong> {{ enquiry.student.get_full_name|default:enquiry.student.username }}
+                                </p>
+                                <p class="mb-1"><strong>Email:</strong> {{ enquiry.student.email }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                {% if enquiry.student.student_profile %}
+                                    <p class="mb-1">
+                                        <strong>University:</strong> {{ enquiry.student.student_profile.university }}
+                                    </p>
+                                    <p class="mb-1">
+                                        <strong>Location:</strong> {{ enquiry.student.student_profile.location }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advertisement Information -->
+                    <div class="bg-light p-3 rounded mb-3">
+                        <h6 class="mb-2">Regarding Advertisement:</h6>
+                        <p class="mb-1">
+                            <strong>{{ enquiry.advertisement.title }}</strong>
+                        </p>
+                        <p class="mb-0 text-muted">
+                            <i class="bi bi-geo-alt"></i> {{ enquiry.advertisement.origin_city }}
+                            → {{ enquiry.advertisement.destination_city }}
+                            | <i class="bi bi-calendar"></i> {{ enquiry.advertisement.departure_date|date:"M d, Y" }}
+                            | <i class="bi bi-tag"></i> ${{ enquiry.advertisement.price }}
+                        </p>
+                        <a href="{% url 'advertisement_detail' enquiry.advertisement.pk %}" target="_blank"
+                           class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="bi bi-eye"></i> View Advertisement
+                        </a>
+                    </div>
+
+                    <!-- Original Message -->
+                    <div class="mb-3">
+                        <h6>Original Message:</h6>
+                        <div class="border-start border-3 border-primary ps-3">
+                            <p class="mb-0">{{ enquiry.message|linebreaks }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversation Thread -->
+            {% if enquiry.replies.all %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="bi bi-chat-left-dots"></i> Conversation History</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for reply in enquiry.replies.all %}
+                            <div class="d-flex {% if reply.sender == request.user %}justify-content-end{% else %}justify-content-start{% endif %} mb-3">
+                                <div class="message-bubble {% if reply.sender == request.user %}bg-primary text-white{% else %}bg-light{% endif %} p-3 rounded"
+                                     style="max-width: 70%;">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong>
+                                            {% if reply.sender == request.user %}
+                                                You
+                                            {% else %}
+                                                {{ reply.sender.get_full_name|default:reply.sender.username }}
+                                            {% endif %}
+                                        </strong>
+                                        <small {% if reply.sender == request.user %}class="text-white-50"
+                                               {% else %}class="text-muted"{% endif %}>
+                                            {{ reply.created_at|timesince }} ago
+                                        </small>
+                                    </div>
+                                    <p class="mb-0">{{ reply.message|linebreaks }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Reply Form -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-reply"></i> Send Reply</h5>
+                </div>
+                <div class="card-body">
+                    {% if not enquiry.is_replied or enquiry.replies.all %}
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="message" class="form-label">Your Reply <span
+                                        class="text-danger">*</span></label>
+                                <textarea class="form-control"
+                                          id="message"
+                                          name="message"
+                                          rows="6"
+                                          placeholder="Type your reply here..."
+                                          required></textarea>
+                                <div class="form-text">Be helpful and professional in your response.</div>
+                            </div>
+
+                            <!-- Quick Reply Templates -->
+                            <div class="mb-3">
+                                <label class="form-label">Quick Templates:</label>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-secondary quick-reply"
+                                            data-message="Thank you for your enquiry! I'd be happy to help you with your questions.">
+                                        Greeting
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary quick-reply"
+                                            data-message="The price listed is per person and includes all taxes and fees.">
+                                        Price Info
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary quick-reply"
+                                            data-message="Yes, this deal is still available. You can book it directly through the website.">
+                                        Availability
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary quick-reply"
+                                            data-message="Please feel free to contact me if you have any other questions.">
+                                        Closing
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-send"></i> Send Reply
+                                </button>
+                                <a href="{% url 'advertiser_enquiries' %}" class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-check-circle"></i> You have already replied to this enquiry.
+                        </div>
+                        <a href="{% url 'advertiser_enquiries' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-left"></i> Back to Enquiries
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .message-bubble {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-bubble.bg-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        }
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Quick reply templates
+        document.querySelectorAll('.quick-reply').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const message = this.dataset.message;
+                const textarea = document.getElementById('message');
+
+                // Add to existing text with a space if needed
+                if (textarea.value && !textarea.value.endsWith(' ')) {
+                    textarea.value += ' ';
+                }
+                textarea.value += message;
+                textarea.focus();
+            });
+        });
+
+        // Mark enquiry as read when page loads
+        {% if not enquiry.is_read %}
+            fetch(`/api/enquiry/{{ enquiry.pk }}/mark-read/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                }
+            }).catch(() => {
+                // Silently fail if API endpoint doesn't exist
+            });
+        {% endif %}
+    </script>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}Pending Advertisements - Moderator{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-clock-history"></i> Pending Advertisements Review</h2>
+                <div>
+                    <span class="badge bg-warning fs-6">{{ advertisements|length }} Pending</span>
+                </div>
+            </div>
+
+            {% if advertisements %}
+                <!-- Review Queue Info -->
+                <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Review Guidelines:</strong> Please review advertisements for accuracy, appropriateness, and
+                    compliance with student travel policies.
+                    Check pricing, dates, and ensure all information is legitimate.
+                </div>
+
+                <!-- Pending Advertisements Table -->
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-list-check"></i> Advertisements Awaiting Review</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Submitted</th>
+                                    <th>Title</th>
+                                    <th>Advertiser</th>
+                                    <th>Route</th>
+                                    <th>Price</th>
+                                    <th>Departure</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for ad in advertisements %}
+                                    <tr>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ ad.submitted_at|date:"M d, Y" }}<br>
+                                                {{ ad.submitted_at|time:"g:i A" }}<br>
+                                                <span class="badge bg-secondary">{{ ad.submitted_at|timesince }} ago</span>
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <strong>{{ ad.title|truncatechars:40 }}</strong>
+                                            {% if ad.discount_percentage > 0 %}
+                                                <br>
+                                                <span class="badge bg-danger">{{ ad.discount_percentage }}% OFF</span>
+                                            {% endif %}
+                                            {% if ad.includes_accommodation %}
+                                                <span class="badge bg-info">Includes Accommodation</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div>
+                                                <strong>{{ ad.advertiser.get_full_name|default:ad.advertiser.username }}</strong>
+                                                {% if ad.advertiser.advertiser_profile %}
+                                                    <br>
+                                                    <small class="text-muted">{{ ad.advertiser.advertiser_profile.company_name }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <small>
+                                                <i class="bi bi-geo-alt"></i> {{ ad.origin_city }}<br>
+                                                <i class="bi bi-arrow-down"></i><br>
+                                                <i class="bi bi-geo-alt-fill"></i> {{ ad.destination_city }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <strong class="text-primary">${{ ad.price }}</strong><br>
+                                            <small class="text-muted">per person</small>
+                                        </td>
+                                        <td>
+                                            <small>
+                                                {{ ad.departure_date|date:"M d, Y" }}<br>
+                                                {% if ad.return_date %}
+                                                    <span class="text-muted">Return: {{ ad.return_date|date:"M d" }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">One-way</span>
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{% url 'advertisement_detail' ad.pk %}"
+                                                   class="btn btn-outline-info"
+                                                   target="_blank"
+                                                   title="Preview">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a href="{% url 'review_advertisement' ad.pk %}"
+                                                   class="btn btn-primary"
+                                                   title="Review">
+                                                    <i class="bi bi-check2-square"></i> Review
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination if needed -->
+                {% if is_paginated %}
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% else %}
+                                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+
+            {% else %}
+                <!-- No Pending Advertisements -->
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-check-circle text-success" style="font-size: 4rem;"></i>
+                        <h4 class="mt-3">All Caught Up!</h4>
+                        <p class="text-muted">There are no advertisements pending review at this time.</p>
+                        <p class="text-muted">Great job keeping the queue clear!</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Quick Stats -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title"><i class="bi bi-graph-up"></i> Review Statistics</h6>
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <h4 class="text-warning">{{ advertisements|length }}</h4>
+                                    <small class="text-muted">Pending Review</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <h4 class="text-info">
+                                        {% if advertisements %}
+                                            {{ advertisements.0.submitted_at|timesince }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </h4>
+                                    <small class="text-muted">Oldest Pending</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <h4 class="text-primary">{{ advertisements|length|default:"0" }}</h4>
+                                    <small class="text-muted">In Queue Today</small>
+                                </div>
+                                <div class="col-md-3">
+                                    <h4 class="text-success">24h</h4>
+                                    <small class="text-muted">Target Review Time</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .btn-group-sm .btn {
+            padding: 0.25rem 0.5rem;
+        }
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Auto-refresh page every 5 minutes to check for new submissions
+        setTimeout(function () {
+            if (confirm('New advertisements may have been submitted. Refresh the page?')) {
+                location.reload();
+            }
+        }, 300000); // 5 minutes
+
+        // Highlight oldest pending item
+        document.addEventListener('DOMContentLoaded', function () {
+            const firstRow = document.querySelector('tbody tr');
+            if (firstRow) {
+                firstRow.style.borderLeft = '3px solid #ffc107';
+            }
+        });
+    </script>
+{% endblock %}

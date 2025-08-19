@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Booking Details
+{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+        <h1 class="mb-4">Booking Details</h1>
+
+        <div class="card">
+            <div class="card-header">
+                Booking Reference: {{ booking.booking_reference }}
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">Travel Details</h5>
+                <p class="card-text">
+                    <strong>Advertisement:</strong> {{ booking.advertisement.title }}<br>
+                    <strong>Origin:</strong> {{ booking.advertisement.origin_city }}<br>
+                    <strong>Destination:</strong> {{ booking.advertisement.destination_city }}<br>
+                    <strong>Departure Date:</strong> {{ booking.advertisement.departure_date|date:"M d, Y" }}<br>
+                    {% if booking.advertisement.return_date %}
+                        <strong>Return Date:</strong> {{ booking.advertisement.return_date|date:"M d, Y" }}<br>
+                    {% endif %}
+                    <strong>Price per Person:</strong> ${{ booking.advertisement.price }}<br>
+                    <strong>Passenger Count:</strong> {{ booking.passenger_count }}<br>
+                    <strong>Total Price:</strong> ${{ booking.total_price }}
+                </p>
+
+                <h5 class="card-title mt-4">Booking Status</h5>
+                <p class="card-text">
+                    <strong>Status:</strong> {{ booking.status|title }}<br>
+                    {% if booking.status == 'cancelled' %}
+                        <strong>Cancelled At:</strong> {{ booking.cancelled_at|date:"M d, Y H:i" }}
+                    {% endif %}
+                </p>
+            </div>
+            <div class="card-footer text-end">
+                {% if booking.status != 'cancelled' %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="cancel">
+                        <button type="submit" class="btn btn-danger">Cancel Booking</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

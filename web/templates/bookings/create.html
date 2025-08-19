@@ -1,10 +1,179 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block title %}Book Flight - {{ advertisement.title }}{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'advertisement_list' %}">Travel Deals</a></li>
+            <li class="breadcrumb-item"><a
+                    href="{% url 'advertisement_detail' advertisement.pk %}">{{ advertisement.title|truncatechars:30 }}</a>
+            </li>
+            <li class="breadcrumb-item active">Book</li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-ticket-perforated"></i> Complete Your Booking</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Flight Summary -->
+                    <div class="bg-light p-3 rounded mb-4">
+                        <h5>{{ advertisement.title }}</h5>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <p class="mb-2"><i class="bi bi-geo-alt text-primary"></i>
+                                    <strong>Route:</strong> {{ advertisement.origin_city }}
+                                    → {{ advertisement.destination_city }}</p>
+                                <p class="mb-2"><i class="bi bi-calendar text-primary"></i>
+                                    <strong>Departure:</strong> {{ advertisement.departure_date|date:"M d, Y g:i A" }}
+                                </p>
+                                {% if advertisement.return_date %}
+                                    <p class="mb-2"><i class="bi bi-calendar-check text-primary"></i>
+                                        <strong>Return:</strong> {{ advertisement.return_date|date:"M d, Y g:i A" }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><i class="bi bi-clock text-primary"></i>
+                                    <strong>Duration:</strong> {{ advertisement.flight_duration }}</p>
+                                <p class="mb-2"><i class="bi bi-bag text-primary"></i>
+                                    <strong>Baggage:</strong> {{ advertisement.baggage_allowance }}</p>
+                                {% if advertisement.includes_accommodation %}
+                                    <p class="mb-2"><i class="bi bi-house-door text-primary"></i>
+                                        <strong>Accommodation:</strong> {{ advertisement.holiday_duration }} days
+                                        included</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Form -->
+                    <form method="POST" id="bookingForm">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="passenger_count" class="form-label">Number of Passengers</label>
+                            <input type="number"
+                                   class="form-control form-control-lg"
+                                   id="passenger_count"
+                                   name="passenger_count"
+                                   min="1"
+                                   max="10"
+                                   value="1"
+                                   required>
+                            <div class="form-text">Maximum 10 passengers per booking</div>
+                        </div>
+
+                        <!-- Price Calculation -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">Price Details</h5>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Price per person:</span>
+                                    <span id="pricePerPerson">${{ advertisement.price }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Number of passengers:</span>
+                                    <span id="passengerDisplay">1</span>
+                                </div>
+                                {% if advertisement.discount_percentage > 0 %}
+                                    <div class="d-flex justify-content-between mb-2 text-success">
+                                        <span>Discount:</span>
+                                        <span>{{ advertisement.discount_percentage }}% OFF</span>
+                                    </div>
+                                {% endif %}
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <strong>Total Amount:</strong>
+                                    <h4 class="text-primary mb-0" id="totalPrice">${{ advertisement.price }}</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">terms and
+                                conditions</a>
+                            </label>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg flex-fill">
+                                <i class="bi bi-check-circle"></i> Confirm Booking
+                            </button>
+                            <a href="{% url 'advertisement_detail' advertisement.pk %}"
+                               class="btn btn-outline-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Important Information -->
+                    <div class="alert alert-info mt-4">
+                        <h6 class="alert-heading"><i class="bi bi-info-circle"></i> Important Information</h6>
+                        <ul class="mb-0 small">
+                            <li>Your booking will be confirmed immediately</li>
+                            <li>A confirmation email will be sent to {{ user.email }}</li>
+                            <li>Please arrive at the airport at least 2 hours before departure</li>
+                            <li>Student ID verification may be required at check-in</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div class="modal fade" id="termsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Terms and Conditions</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>By confirming this booking, you agree to the following terms:</p>
+                    <ul>
+                        <li>Valid student ID must be presented at check-in</li>
+                        <li>Bookings are non-refundable unless otherwise stated</li>
+                        <li>Changes to bookings may incur additional fees</li>
+                        <li>Prices are subject to availability</li>
+                        <li>All passengers must comply with airline regulations</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        const pricePerPerson = {{ advertisement.price }};
+        const passengerInput = document.getElementById('passenger_count');
+        const passengerDisplay = document.getElementById('passengerDisplay');
+        const totalPriceDisplay = document.getElementById('totalPrice');
+
+        function updatePrice() {
+            const passengers = parseInt(passengerInput.value) || 1;
+            const total = pricePerPerson * passengers;
+
+            passengerDisplay.textContent = passengers;
+            totalPriceDisplay.textContent = '$' + total.toFixed(2);
+        }
+
+        passengerInput.addEventListener('input', updatePrice);
+        passengerInput.addEventListener('change', updatePrice);
+    </script>
+{% endblock %}

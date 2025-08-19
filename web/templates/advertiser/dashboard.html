@@ -1,10 +1,174 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block title %}Dashboard - Advertiser{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-speedometer2"></i> Advertiser Dashboard</h2>
+                <a href="{% url 'ad_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Create New Ad
+                </a>
+            </div>
+            <div class="container mt-4 my-5">
+                <h1 class="mb-4">My Advertisements</h1>
+                {% if stats.advertisements %}
+                    <div class="list-group">
+                        {% for ad in stats.advertisements %}
+                            <a href="{% url 'advertisement_detail' ad.pk %}"
+                               class="list-group-item list-group-item-action my-2 border shadow-sm">
+                                <h5 class="mb-1">{{ ad.title }}</h5>
+                                <p class="mb-1">Status: {{ ad.status|title }}</p>
+                                <small>Created on: {{ ad.created_at|date:"F j, Y, g:i a" }}</small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">You have no advertisements yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-megaphone text-primary" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">{{ stats.total_ads }}</h3>
+                            <p class="text-muted mb-0">Total Advertisements</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">{{ stats.active_ads }}</h3>
+                            <p class="text-muted mb-0">Active Ads</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-clock text-warning" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">{{ stats.pending_ads }}</h3>
+                            <p class="text-muted mb-0">Pending Review</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-eye text-info" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">{{ stats.total_views|default:"0" }}</h3>
+                            <p class="text-muted mb-0">Total Views</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-ticket-perforated text-success" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">{{ stats.total_bookings }}</h3>
+                            <p class="text-muted mb-0">Total Bookings</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <i class="bi bi-envelope text-primary" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">{{ stats.total_enquiries }}</h3>
+                            <p class="text-muted mb-0">Total Enquiries</p>
+                            <a href="{% url 'advertiser_enquiries' %}" class="btn btn-sm btn-link">View All</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <a href="{% url 'ad_create' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-plus"></i> New Advertisement
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'advertiser_enquiries' %}" class="btn btn-outline-info w-100">
+                                <i class="bi bi-envelope"></i> View Enquiries
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-success w-100">
+                                <i class="bi bi-graph-up"></i> Performance Report
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-gear"></i> Account Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Overview -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-graph-up-arrow"></i> Performance Overview</h5>
+                </div>
+                <div class="card-body">
+                    {% if stats.total_ads > 0 %}
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6>Conversion Rate</h6>
+                                <div class="progress mb-3" style="height: 25px;">
+                                    {% widthratio stats.total_bookings stats.total_views 100 as conversion %}
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width: {{ conversion|default:0 }}%">
+                                        {{ conversion|default:0 }}%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Enquiry Rate</h6>
+                                <div class="progress mb-3" style="height: 25px;">
+                                    {% widthratio stats.total_enquiries stats.total_views 100 as enquiry_rate %}
+                                    <div class="progress-bar bg-info" role="progressbar"
+                                         style="width: {{ enquiry_rate|default:0 }}%">
+                                        {{ enquiry_rate|default:0 }}%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Approval Rate</h6>
+                                <div class="progress mb-3" style="height: 25px;">
+                                    {% widthratio stats.active_ads stats.total_ads 100 as approval_rate %}
+                                    <div class="progress-bar bg-success" role="progressbar"
+                                         style="width: {{ approval_rate|default:0 }}%">
+                                        {{ approval_rate|default:0 }}%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="text-center text-muted py-3">Create your first advertisement to see performance
+                            metrics</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

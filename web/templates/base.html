@@ -1,10 +1,282 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Travel Deals{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .user-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            text-transform: capitalize;
+        }
+
+        .footer {
+            background-color: #f8f9fa;
+            margin-top: 3rem;
+        }
+
+        .alert-messages {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1050;
+            max-width: 400px;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="bi bi-airplane-fill"></i> Student Travel
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                       href="{% url 'home' %}">
+                        <i class="bi bi-house"></i> Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'advertisement_list' %}active{% endif %}"
+                       href="{% url 'advertisement_list' %}">
+                        <i class="bi bi-search"></i> Browse Deals
+                    </a>
+                </li>
 
+                {% if user.is_authenticated %}
+                    {% if user.user_type == 'student' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'booking' in request.resolver_match.url_name %}active{% endif %}"
+                               href="{% url 'student_bookings' %}">
+                                <i class="bi bi-ticket-perforated"></i> My Bookings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'favourite_ads' %}active{% endif %}"
+                               href="{% url 'favourite_ads' %}">
+                                <i class="bi bi-heart-fill"></i> Favorites
+                            </a>
+                        </li>
+                    {% elif user.user_type == 'advertiser' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'advertiser_dashboard' %}active{% endif %}"
+                               href="{% url 'advertiser_dashboard' %}">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'ad_create' %}active{% endif %}"
+                               href="{% url 'ad_create' %}">
+                                <i class="bi bi-plus-circle"></i> Create Ad
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'advertiser_enquiries' %}active{% endif %}"
+                               href="{% url 'advertiser_enquiries' %}">
+                                <i class="bi bi-envelope"></i> Enquiries
+                            </a>
+                        </li>
+                    {% elif user.user_type == 'moderator' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'pending' in request.resolver_match.url_name or 'review' in request.resolver_match.url_name %}active{% endif %}"
+                               href="{% url 'pending_advertisements' %}">
+                                <i class="bi bi-clock-history"></i> Pending Review
+                            </a>
+                        </li>
+                    {% elif user.user_type == 'management' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'management_dashboard' %}active{% endif %}"
+                               href="{% url 'management_dashboard' %}">
+                                <i class="bi bi-graph-up"></i> Analytics
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="reportsDropdown" role="button"
+                               data-bs-toggle="dropdown">
+                                <i class="bi bi-file-earmark-text"></i> Reports
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'export_report' 'bookings' %}">
+                                    <i class="bi bi-file-earmark-excel"></i> Export Bookings
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'export_report' 'advertisements' %}">
+                                    <i class="bi bi-file-earmark-excel"></i> Export Ads
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'export_report' 'users' %}">
+                                    <i class="bi bi-file-earmark-excel"></i> Export Users
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                    <li class="nav-item me-2">
+                            <span class="nav-link">
+                                <span class="user-badge">{{ user.user_type }}</span>
+                            </span>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                           data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% if user.user_type == 'student' %}
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> My Profile</a></li>
+                                <li><a class="dropdown-item" href="{% url 'student_bookings' %}"><i
+                                        class="bi bi-ticket-perforated"></i> My Bookings</a></li>
+                                <li><a class="dropdown-item" href="{% url 'favourite_ads' %}"><i
+                                        class="bi bi-heart"></i> My Favorites</a></li>
+                            {% elif user.user_type == 'advertiser' %}
+                                <li><a class="dropdown-item" href="{% url 'advertiser_dashboard' %}"><i
+                                        class="bi bi-speedometer2"></i> Dashboard</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profile</a></li>
+                            {% else %}
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profile</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Settings</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i>
+                                Logout</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Messages -->
+{% if messages %}
+    <div class="alert-messages">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Main Content -->
+<main class="py-4">
+    <div class="container">
+        {% block breadcrumb %}{% endblock %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="footer py-4 mt-auto">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="bi bi-airplane-fill"></i> Student Travel</h5>
+                <p class="text-muted">Exclusive travel deals for students. Explore the world at discounted prices!</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+                    <li><a href="{% url 'advertisement_list' %}" class="text-decoration-none">Browse Deals</a></li>
+                    <li><a href="#" class="text-decoration-none">About Us</a></li>
+                    <li><a href="#" class="text-decoration-none">Contact</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Connect With Us</h5>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-primary fs-4"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-info fs-4"><i class="bi bi-twitter"></i></a>
+                    <a href="#" class="text-danger fs-4"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="text-primary fs-4"><i class="bi bi-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr class="my-3">
+        <div class="text-center text-muted">
+            <small>&copy; 2025 Student Travel. All rights reserved. | MIS202 Assignment</small>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JS -->
+<script>
+    // Auto-hide alerts after 5 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+            const alerts = document.querySelectorAll('.alert-messages .alert');
+            alerts.forEach(function (alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>

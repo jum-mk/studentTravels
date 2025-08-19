@@ -1,0 +1,347 @@
+{% extends 'base.html' %}
+
+{% block title %}Management Dashboard - Analytics{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-graph-up-arrow"></i> Management Dashboard</h2>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-download"></i> Export Reports
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'export_report' 'bookings' %}">
+                            <i class="bi bi-file-earmark-excel"></i> Bookings Report
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'export_report' 'advertisements' %}">
+                            <i class="bi bi-file-earmark-excel"></i> Advertisements Report
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'export_report' 'users' %}">
+                            <i class="bi bi-file-earmark-excel"></i> Users Report
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Today's Date Display -->
+            <div class="alert alert-light border-start border-primary border-3 mb-4">
+                <strong>Today's Date:</strong> {{ today_stats.date|date:"F d, Y" }} |
+                <span class="text-muted">Dashboard updates in real-time</span>
+            </div>
+
+            <!-- Key Metrics Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-people text-primary" style="font-size: 2.5rem;"></i>
+                            <h3 class="mt-3 mb-0">{{ today_stats.total_users|default:"0" }}</h3>
+                            <p class="text-muted mb-2">Total Users</p>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> {{ today_stats.new_students|default:"0" }} new students
+                                today
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-megaphone text-info" style="font-size: 2.5rem;"></i>
+                            <h3 class="mt-3 mb-0">{{ today_stats.total_advertisements|default:"0" }}</h3>
+                            <p class="text-muted mb-2">Total Advertisements</p>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> {{ today_stats.new_advertisements|default:"0" }} new
+                                today
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-eye text-warning" style="font-size: 2.5rem;"></i>
+                            <h3 class="mt-3 mb-0">{{ today_stats.total_views|default:"0" }}</h3>
+                            <p class="text-muted mb-2">Views Today</p>
+                            <small class="text-muted">
+                                Page views across all ads
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-ticket-perforated text-success" style="font-size: 2.5rem;"></i>
+                            <h3 class="mt-3 mb-0">{{ today_stats.total_bookings|default:"0" }}</h3>
+                            <p class="text-muted mb-2">Bookings Today</p>
+                            <small class="text-muted">
+                                Confirmed bookings
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-currency-dollar text-success" style="font-size: 2.5rem;"></i>
+                            <h3 class="mt-3 mb-0">${{ today_stats.total_revenue|floatformat:2|default:"0.00" }}</h3>
+                            <p class="text-muted mb-2">Revenue Today</p>
+                            <small class="text-muted">
+                                From confirmed bookings
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="bi bi-graph-up-arrow text-danger" style="font-size: 2.5rem;"></i>
+                            <h3 class="mt-3 mb-0">
+                                {% if today_stats.total_views > 0 %}
+                                    {% widthratio today_stats.total_bookings today_stats.total_views 100 %}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </h3>
+                            <p class="text-muted mb-2">Conversion Rate</p>
+                            <small class="text-muted">
+                                Views to bookings
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row mb-4">
+                <!-- 30-Day Trend Chart -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-graph-up"></i> 30-Day Trend</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="trendChart" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue Distribution -->
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Today's Activity</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- University Statistics -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-mortarboard"></i> Top Universities by Bookings (Today)</h5>
+                </div>
+                <div class="card-body">
+                    {% if uni_stats %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>University</th>
+                                    <th>Students</th>
+                                    <th>Bookings</th>
+                                    <th>Total Spent</th>
+                                    <th>Avg. Booking Value</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for uni in uni_stats %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary">{{ forloop.counter }}</span>
+                                        </td>
+                                        <td>{{ uni.university_name }}</td>
+                                        <td>{{ uni.student_count }}</td>
+                                        <td>
+                                            <span class="badge bg-success">{{ uni.booking_count }}</span>
+                                        </td>
+                                        <td>${{ uni.total_spent|floatformat:2 }}</td>
+                                        <td>
+                                            {% if uni.booking_count > 0 %}
+                                                ${% widthratio uni.total_spent uni.booking_count 1 %}
+                                            {% else %}
+                                                $0
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-center text-muted py-3">No university data available for today yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Performance Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Daily Average (Last 30 Days)</h6>
+                            {% if historical %}
+                                {% with total_bookings=historical|length %}
+                                    <ul class="list-unstyled">
+                                        <li><strong>Bookings:</strong>
+                                            {% widthratio today_stats.total_bookings 1 1 %} per day
+                                        </li>
+                                        <li><strong>Revenue:</strong>
+                                            ${% widthratio today_stats.total_revenue 1 1 %} per day
+                                        </li>
+                                        <li><strong>New Users:</strong>
+                                            {% widthratio today_stats.new_students 1 1 %} per day
+                                        </li>
+                                    </ul>
+                                {% endwith %}
+                            {% else %}
+                                <p class="text-muted">No historical data available</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Platform Health</h6>
+                            <div class="progress mb-2" style="height: 25px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 85%">
+                                    System Status: Healthy
+                                </div>
+                            </div>
+                            <small class="text-muted">All systems operational</small>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Quick Actions</h6>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-sm btn-outline-primary" onclick="window.print()">
+                                    <i class="bi bi-printer"></i> Print Report
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()">
+                                    <i class="bi bi-arrow-clockwise"></i> Refresh Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Prepare historical data for charts
+        const historicalData = [
+            {% for stat in historical %}
+                {
+                    date: '{{ stat.date|date:"M d" }}',
+                    bookings: {{ stat.total_bookings|default:0 }},
+                    revenue: {{ stat.total_revenue|default:0 }},
+                    views: {{ stat.total_views|default:0 }}
+                }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        // 30-Day Trend Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: historicalData.map(d => d.date),
+                datasets: [{
+                    label: 'Bookings',
+                    data: historicalData.map(d => d.bookings),
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    yAxisID: 'y',
+                }, {
+                    label: 'Revenue ($)',
+                    data: historicalData.map(d => d.revenue),
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    yAxisID: 'y1',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                    },
+                }
+            }
+        });
+
+        // Activity Pie Chart
+        const activityCtx = document.getElementById('activityChart').getContext('2d');
+        new Chart(activityCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Views', 'Bookings', 'New Users'],
+                datasets: [{
+                    data: [
+                        {{ today_stats.total_views|default:0 }},
+                        {{ today_stats.total_bookings|default:0 }},
+                        {{ today_stats.new_students|default:0 }}
+                    ],
+                    backgroundColor: [
+                        'rgba(255, 206, 86, 0.8)',
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(54, 162, 235, 0.8)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+
+        // Auto-refresh every 5 minutes
+        setTimeout(function () {
+            location.reload();
+        }, 300000);
+    </script>
+{% endblock %}

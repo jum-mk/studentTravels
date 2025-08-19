@@ -1,10 +1,116 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block title %}Send Enquiry - {{ advertisement.title }}{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'advertisement_list' %}">Travel Deals</a></li>
+            <li class="breadcrumb-item"><a
+                    href="{% url 'advertisement_detail' advertisement.pk %}">{{ advertisement.title|truncatechars:30 }}</a>
+            </li>
+            <li class="breadcrumb-item active">Send Enquiry</li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-chat-dots"></i> Send Enquiry</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Advertisement Summary -->
+                    <div class="bg-light p-3 rounded mb-4">
+                        <h5>{{ advertisement.title }}</h5>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ advertisement.origin_city }}
+                                    → {{ advertisement.destination_city }}
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i> {{ advertisement.departure_date|date:"M d, Y" }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="bi bi-person"></i> Posted
+                                by: {{ advertisement.advertiser.get_full_name|default:advertisement.advertiser.username }}
+                                {% if advertisement.advertiser.advertiser_profile %}
+                                    - {{ advertisement.advertiser.advertiser_profile.company_name }}
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Enquiry Form -->
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="enquiry_type" class="form-label">Enquiry Type</label>
+                            <select name="enquiry_type" id="enquiry_type" class="form-select" required>
+                                <option value="private" selected>Private Message</option>
+                                <option value="public">Public Enquiry</option>
+                            </select>
+                            <div class="form-text">Private messages are only visible to you and the advertiser. Public
+                                enquiries can be seen by other students.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="subject"
+                                   name="subject"
+                                   placeholder="e.g., Question about baggage allowance"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+                            <textarea class="form-control"
+                                      id="message"
+                                      name="message"
+                                      rows="6"
+                                      placeholder="Type your enquiry here..."
+                                      required></textarea>
+                            <div class="form-text">Be specific about what you'd like to know.</div>
+                        </div>
+
+                        <!-- Suggested Questions -->
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading"><i class="bi bi-lightbulb"></i> Common Questions</h6>
+                            <ul class="mb-0 small">
+                                <li>Is the price negotiable for group bookings?</li>
+                                <li>Can I change the return date after booking?</li>
+                                <li>What's the cancellation policy?</li>
+                                <li>Are meals included on the flight?</li>
+                                <li>Can I select specific seats?</li>
+                            </ul>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send"></i> Send Enquiry
+                            </button>
+                            <a href="{% url 'advertisement_detail' advertisement.pk %}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

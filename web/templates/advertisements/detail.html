@@ -1,10 +1,275 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
+{% load static %}
 
-</body>
-</html>
+{% block title %}{{ advertisement.title }} - Student Travel{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'advertisement_list' %}">Travel Deals</a></li>
+            <li class="breadcrumb-item active">{{ advertisement.title|truncatechars:50 }}</li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Image Gallery -->
+            {% if advertisement.images.all %}
+                <div id="adCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        {% for image in advertisement.images.all %}
+                            <button type="button" data-bs-target="#adCarousel" data-bs-slide-to="{{ forloop.counter0 }}"
+                                    {% if forloop.first %}class="active"{% endif %}></button>
+                        {% endfor %}
+                    </div>
+                    <div class="carousel-inner">
+                        {% for image in advertisement.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" class="d-block w-100"
+                                     alt="{{ image.caption|default:advertisement.title }}"
+                                     style="height: 400px; object-fit: cover;">
+                                {% if image.caption %}
+                                    <div class="carousel-caption d-none d-md-block">
+                                        <p>{{ image.caption }}</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#adCarousel"
+                            data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#adCarousel"
+                            data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center mb-4" style="height: 400px;">
+                    <i class="bi bi-airplane text-white" style="font-size: 5rem;"></i>
+                </div>
+            {% endif %}
+
+            <!-- Title and Actions -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h1 class="h2">{{ advertisement.title }}</h1>
+                {% if user.is_authenticated and user.user_type == 'student' %}
+                    <button class="btn btn-outline-danger favorite-btn" data-ad-id="{{ advertisement.pk }}">
+                        {% if is_favorited %}
+                            <i class="bi bi-heart-fill"></i> Saved
+                        {% else %}
+                            <i class="bi bi-heart"></i> Save
+                        {% endif %}
+                    </button>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Description</h5>
+                    <p class="card-text">{{ advertisement.description|linebreaks }}</p>
+                </div>
+            </div>
+
+            <!-- Flight Details -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-airplane"></i> Flight Details</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>From:</strong> {{ advertisement.origin_city }}</p>
+                            <p><strong>Departure:</strong> {{ advertisement.departure_date|date:"F d, Y g:i A" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>To:</strong> {{ advertisement.destination_city }}</p>
+                            {% if advertisement.return_date %}
+                                <p><strong>Return:</strong> {{ advertisement.return_date|date:"F d, Y g:i A" }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Flight Duration:</strong> {{ advertisement.flight_duration }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Baggage Allowance:</strong> {{ advertisement.baggage_allowance }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accommodation Details (if included) -->
+            {% if advertisement.includes_accommodation %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-house-door"></i> Accommodation Included</h5>
+                        <p><strong>Duration:</strong> {{ advertisement.holiday_duration }} days</p>
+                        <p class="text-muted">Accommodation is included in this package deal!</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Advertiser Info -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Posted By</h5>
+                    <p class="mb-1">
+                        <strong>{{ advertisement.advertiser.get_full_name|default:advertisement.advertiser.username }}</strong>
+                    </p>
+                    {% if advertisement.advertiser.advertiser_profile %}
+                        <p class="text-muted mb-0">{{ advertisement.advertiser.advertiser_profile.company_name }}</p>
+                    {% endif %}
+                    <small class="text-muted">Posted on {{ advertisement.created_at|date:"F d, Y" }}</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Pricing Card -->
+            <div class="card shadow-sm mb-4 sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    {% if advertisement.discount_percentage > 0 %}
+                        <div class="text-center mb-3">
+                            <span class="badge bg-danger fs-6">{{ advertisement.discount_percentage }}% OFF!</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="text-center mb-3">
+                        <h2 class="text-primary mb-0">${{ advertisement.price }}</h2>
+                        <small class="text-muted">per person</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between text-muted small mb-3">
+                        <span><i class="bi bi-eye"></i> {{ advertisement.view_count }} views</span>
+                        <span><i class="bi bi-clock"></i> Expires {{ advertisement.expires_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        {% if user.user_type == 'student' %}
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'create_booking' advertisement.pk %}" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-ticket-perforated"></i> Book Now
+                                </a>
+                                <button class="btn btn-outline-primary" data-bs-toggle="modal"
+                                        data-bs-target="#enquiryModal">
+                                    <i class="bi bi-chat-dots"></i> Make Enquiry
+                                </button>
+                            </div>
+                        {% elif user.user_type == 'advertiser' and user == advertisement.advertiser %}
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'ad_edit' advertisement.pk %}" class="btn btn-warning">
+                                    <i class="bi bi-pencil"></i> Edit Advertisement
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <p class="mb-2">Please login to book or enquire</p>
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-sm btn-primary">Login</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h6 class="card-title">Quick Information</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-calendar-check text-primary"></i>
+                            <small>Valid until {{ advertisement.expires_at|date:"M d, Y" }}</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-geo-alt text-primary"></i>
+                            <small>{{ advertisement.origin_city }} → {{ advertisement.destination_city }}</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-clock text-primary"></i>
+                            <small>{{ advertisement.flight_duration }} flight</small>
+                        </li>
+                        {% if advertisement.includes_accommodation %}
+                            <li>
+                                <i class="bi bi-house-door text-primary"></i>
+                                <small>{{ advertisement.holiday_duration }} days accommodation</small>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enquiry Modal -->
+    {% if user.is_authenticated and user.user_type == 'student' %}
+        <div class="modal fade" id="enquiryModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Make an Enquiry</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{% url 'create_enquiry' advertisement.pk %}">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Enquiry Type</label>
+                                <select name="enquiry_type" class="form-select" required>
+                                    <option value="private">Private Message</option>
+                                    <option value="public">Public Enquiry</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Subject</label>
+                                <input type="text" name="subject" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Message</label>
+                                <textarea name="message" class="form-control" rows="4" required></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Send Enquiry</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        {% if user.is_authenticated and user.user_type == 'student' %}
+            document.querySelector('.favorite-btn')?.addEventListener('click', function () {
+                const btn = this;
+                const adId = btn.dataset.adId;
+
+                fetch(`/advertisements/${adId}/favorite/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.favorited) {
+                            btn.innerHTML = '<i class="bi bi-heart-fill"></i> Saved';
+                        } else {
+                            btn.innerHTML = '<i class="bi bi-heart"></i> Save';
+                        }
+                    });
+            });
+        {% endif %}
+    </script>
+{% endblock %}

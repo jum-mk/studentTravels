@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Student Travel Deals{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-plus-fill"></i> Student Registration
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Create your account to access exclusive student travel deals!</p>
+
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Account Information -->
+                        <h5 class="border-bottom pb-2 mb-3">Account Information</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.username.id_for_label }}" class="form-label">Username <span
+                                        class="text-danger">*</span></label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                    <div class="text-danger small">{{ form.username.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">Email <span
+                                        class="text-danger">*</span></label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name <span
+                                        class="text-danger">*</span></label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name <span
+                                        class="text-danger">*</span></label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger small">{{ form.last_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label">Password <span
+                                        class="text-danger">*</span></label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}
+                                    <div class="text-danger small">{{ form.password1.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Must be at least 8 characters</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password <span
+                                        class="text-danger">*</span></label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}
+                                    <div class="text-danger small">{{ form.password2.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Student Information -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">Student Information</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.university.id_for_label }}" class="form-label">University <span
+                                        class="text-danger">*</span></label>
+                                {{ form.university }}
+                                {% if form.university.errors %}
+                                    <div class="text-danger small">{{ form.university.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.student_id.id_for_label }}" class="form-label">Student ID <span
+                                        class="text-danger">*</span></label>
+                                {{ form.student_id }}
+                                {% if form.student_id.errors %}
+                                    <div class="text-danger small">{{ form.student_id.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.degree_type.id_for_label }}" class="form-label">Degree Type <span
+                                        class="text-danger">*</span></label>
+                                {{ form.degree_type }}
+                                {% if form.degree_type.errors %}
+                                    <div class="text-danger small">{{ form.degree_type.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.location.id_for_label }}" class="form-label">Location <span
+                                        class="text-danger">*</span></label>
+                                {{ form.location }}
+                                {% if form.location.errors %}
+                                    <div class="text-danger small">{{ form.location.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Date of Birth
+                                    <span class="text-danger">*</span></label>
+                                {{ form.date_of_birth }}
+                                {% if form.date_of_birth.errors %}
+                                    <div class="text-danger small">{{ form.date_of_birth.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.age.id_for_label }}" class="form-label">Age <span
+                                        class="text-danger">*</span></label>
+                                {{ form.age }}
+                                {% if form.age.errors %}
+                                    <div class="text-danger small">{{ form.age.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Non-field errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors.0 }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Create Account
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Social Login -->
+                    <div class="text-center my-3">
+                        <span class="text-muted">or register with</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'social_auth_callback' %}?provider=google" class="btn btn-outline-danger">
+                            <i class="bi bi-google"></i> Continue with Google
+                        </a>
+                        <a href="{% url 'social_auth_callback' %}?provider=facebook" class="btn btn-outline-primary">
+                            <i class="bi bi-facebook"></i> Continue with Facebook
+                        </a>
+                    </div>
+
+                    <!-- Login Link -->
+                    <hr class="my-4">
+                    <p class="text-center mb-0">
+                        Already have an account? <a href="{% url 'login' %}" class="text-decoration-none">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Auto-calculate age from date of birth
+        // Attach an event listener to the "date of birth" input field
+        // This listener triggers whenever the value of the field changes
+        document.getElementById('id_date_of_birth').addEventListener('change', function () {
+            // Convert the selected date of birth into a JavaScript Date object
+            const dob = new Date(this.value);
+
+            // Get the current date to calculate the age
+            const today = new Date();
+
+            // Calculate the initial age by subtracting the birth year from the current year
+            let age = today.getFullYear() - dob.getFullYear();
+
+            // Calculate the difference in months between the current date and the birth date
+            const monthDiff = today.getMonth() - dob.getMonth();
+
+            // If the current month is before the birth month, or it's the same month but the current day is before the birth day,
+            // subtract 1 from the age because the birthday hasn't occurred yet this year
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+
+            // If the calculated age is valid (greater than 0 and less than 100),
+            // set the value of the "age" input field to the calculated age
+            if (age > 0 && age < 100) {
+                document.getElementById('id_age').value = age;
+            }
+        });
+    </script>
+{% endblock %}

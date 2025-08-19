@@ -9,217 +9,507 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="index.html">
-                <i class="bi bi-airplane-fill"></i> StudentFly
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="index.html">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="offers.html">Browse Offers</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="student-login.html">Student Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="advertiser-login.html">Advertiser Portal</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="moderator-login.html">Moderator</a>
-                    </li>
-                </ul>
-            </div>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="bi bi-airplane-fill"></i> StudentFly
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="index.html">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="offers.html">Browse Offers</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="student-login.html">Student Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="advertiser-login.html">Advertiser Portal</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="moderator-login.html">Moderator</a>
+                </li>
+            </ul>
         </div>
-    </nav>
+    </div>
+</nav>
 
-    <!-- Hero Section -->
-    <section class="hero-section py-5 mt-5">
-        <div class="container">
-            <div class="row align-items-center min-vh-50">
-                <div class="col-lg-6">
-                    <h1 class="display-4 fw-bold mb-4">Student Travel Made Affordable</h1>
-                    <p class="lead mb-4">Exclusive discounts on domestic flights and accommodation packages designed specifically for Australian university students.</p>
+<!-- Hero Section -->
+<section class="hero-section py-5 mt-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Student Travel Made Affordable</h1>
+                <p class="lead mb-4">Exclusive discounts on domestic flights and accommodation packages designed
+                    specifically for Australian university students.</p>
 
-                    <!-- Quick Search Form -->
-                    <div class="card shadow-lg">
-                        <div class="card-body p-4">
-                            <h5 class="card-title mb-3">Find Your Next Adventure</h5>
-                            <form id="quickSearchForm">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label">From</label>
-                                        <input type="text" class="form-control" id="searchFrom" placeholder="City or Airport">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">To</label>
-                                        <input type="text" class="form-control" id="searchTo" placeholder="City or Airport">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Departure Date</label>
-                                        <input type="date" class="form-control" id="searchDepartDate">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Return Date</label>
-                                        <input type="date" class="form-control" id="searchReturnDate">
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="includeAccommodation">
-                                            <label class="form-check-label" for="includeAccommodation">
-                                                Include Accommodation
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <button type="submit" class="btn btn-primary btn-lg w-100">
-                                            <i class="bi bi-search"></i> Search Deals
-                                        </button>
+                <!-- Quick Search Form -->
+                <div class="card shadow-lg">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-3">Find Your Next Adventure</h5>
+                        <form id="quickSearchForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">From</label>
+                                    <input type="text" class="form-control" id="searchFrom"
+                                           placeholder="City or Airport">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">To</label>
+                                    <input type="text" class="form-control" id="searchTo" placeholder="City or Airport">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Departure Date</label>
+                                    <input type="date" class="form-control" id="searchDepartDate">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Return Date</label>
+                                    <input type="date" class="form-control" id="searchReturnDate">
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="includeAccommodation">
+                                        <label class="form-check-label" for="includeAccommodation">
+                                            Include Accommodation
+                                        </label>
                                     </div>
                                 </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <img src="https://via.placeholder.com/600x400" alt="Travel" class="img-fluid rounded shadow">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section class="py-5 bg-light">
-        <div class="container">
-            <h2 class="text-center mb-5">Why Choose StudentFly?</h2>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="text-center">
-                        <div class="feature-icon mb-3">
-                            <i class="bi bi-percent display-4 text-primary"></i>
-                        </div>
-                        <h4>Exclusive Student Discounts</h4>
-                        <p>Access deals available only to verified university students with up to 50% off regular prices.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-center">
-                        <div class="feature-icon mb-3">
-                            <i class="bi bi-shield-check display-4 text-primary"></i>
-                        </div>
-                        <h4>Verified Advertisers</h4>
-                        <p>All travel deals are reviewed and verified by our moderation team for authenticity.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="text-center">
-                        <div class="feature-icon mb-3">
-                            <i class="bi bi-house-door display-4 text-primary"></i>
-                        </div>
-                        <h4>Complete Packages</h4>
-                        <p>Find flights with accommodation bundles for the ultimate hassle-free student getaway.</p>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                                        <i class="bi bi-search"></i> Search Deals
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
+            <div class="col-lg-6">
+                <img src="https://via.placeholder.com/600x400" alt="Travel" class="img-fluid rounded shadow">
+            </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- Popular Destinations -->
-    <section class="py-5">
-        <div class="container">
-            <h2 class="text-center mb-5">Popular Student Destinations</h2>
-            <div class="row g-4" id="popularDestinations">
-                <!-- Destinations will be loaded dynamically -->
-                <div class="col-md-3">
-                    <div class="card destination-card">
-                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Sydney">
-                        <div class="card-body">
-                            <h5 class="card-title">Sydney</h5>
-                            <p class="card-text">From $89</p>
-                        </div>
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose StudentFly?</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-percent display-4 text-primary"></i>
+                    </div>
+                    <h4>Exclusive Student Discounts</h4>
+                    <p>Access deals available only to verified university students with up to 50% off regular
+                        prices.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-shield-check display-4 text-primary"></i>
+                    </div>
+                    <h4>Verified Advertisers</h4>
+                    <p>All travel deals are reviewed and verified by our moderation team for authenticity.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-house-door display-4 text-primary"></i>
+                    </div>
+                    <h4>Complete Packages</h4>
+                    <p>Find flights with accommodation bundles for the ultimate hassle-free student getaway.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Destinations -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Popular Student Destinations</h2>
+        <div class="row g-4" id="popularDestinations">
+            <!-- Destinations will be loaded dynamically -->
+            <div class="col-md-3">
+                <div class="card destination-card">
+                    <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Sydney">
+                    <div class="card-body">
+                        <h5 class="card-title">Sydney</h5>
+                        <p class="card-text">From $89</p>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card destination-card">
-                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Melbourne">
-                        <div class="card-body">
-                            <h5 class="card-title">Melbourne</h5>
-                            <p class="card-text">From $79</p>
-                        </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card destination-card">
+                    <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Melbourne">
+                    <div class="card-body">
+                        <h5 class="card-title">Melbourne</h5>
+                        <p class="card-text">From $79</p>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card destination-card">
-                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Brisbane">
-                        <div class="card-body">
-                            <h5 class="card-title">Brisbane</h5>
-                            <p class="card-text">From $95</p>
-                        </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card destination-card">
+                    <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Brisbane">
+                    <div class="card-body">
+                        <h5 class="card-title">Brisbane</h5>
+                        <p class="card-text">From $95</p>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card destination-card">
-                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Perth">
-                        <div class="card-body">
-                            <h5 class="card-title">Perth</h5>
-                            <p class="card-text">From $149</p>
-                        </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card destination-card">
+                    <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Perth">
+                    <div class="card-body">
+                        <h5 class="card-title">Perth</h5>
+                        <p class="card-text">From $149</p>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- Call to Action -->
-    <section class="py-5 bg-primary text-white">
-        <div class="container text-center">
-            <h2 class="mb-4">Ready to Start Your Journey?</h2>
-            <p class="lead mb-4">Join thousands of students saving on their travel adventures</p>
-            <div class="d-flex gap-3 justify-content-center">
-                <a href="student-register.html" class="btn btn-light btn-lg">Sign Up as Student</a>
-                <a href="offers.html" class="btn btn-outline-light btn-lg">Browse Offers</a>
+<!-- Call to Action -->
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Start Your Journey?</h2>
+        <p class="lead mb-4">Join thousands of students saving on their travel adventures</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="student-register.html" class="btn btn-light btn-lg">Sign Up as Student</a>
+            <a href="offers.html" class="btn btn-outline-light btn-lg">Browse Offers</a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5>StudentFly</h5>
+                <p>Your trusted partner for student travel in Australia</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="about.html" class="text-white-50">About Us</a></li>
+                    <li><a href="contact.html" class="text-white-50">Contact</a></li>
+                    <li><a href="terms.html" class="text-white-50">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Connect</h5>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-white-50"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="text-white-50"><i class="bi bi-twitter"></i></a>
+                    <a href="#" class="text-white-50"><i class="bi bi-instagram"></i></a>
+                </div>
             </div>
         </div>
-    </section>
+        <hr class="my-3">
+        <p class="text-center mb-0">&copy; 2024 StudentFly. All rights reserved.</p>
+    </div>
+</footer>
 
-    <!-- Footer -->
-    <footer class="bg-dark text-white py-4">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4">
-                    <h5>StudentFly</h5>
-                    <p>Your trusted partner for student travel in Australia</p>
-                </div>
-                <div class="col-md-4">
-                    <h5>Quick Links</h5>
-                    <ul class="list-unstyled">
-                        <li><a href="about.html" class="text-white-50">About Us</a></li>
-                        <li><a href="contact.html" class="text-white-50">Contact</a></li>
-                        <li><a href="terms.html" class="text-white-50">Terms & Conditions</a></li>
-                    </ul>
-                </div>
-                <div class="col-md-4">
-                    <h5>Connect</h5>
-                    <div class="d-flex gap-3">
-                        <a href="#" class="text-white-50"><i class="bi bi-facebook"></i></a>
-                        <a href="#" class="text-white-50"><i class="bi bi-twitter"></i></a>
-                        <a href="#" class="text-white-50"><i class="bi bi-instagram"></i></a>
-                    </div>
-                </div>
-            </div>
-            <hr class="my-3">
-            <p class="text-center mb-0">&copy; 2024 StudentFly. All rights reserved.</p>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // API Configuration
+    const API_BASE_URL = '/api'; // Django backend URL
+
+    // Utility Functions
+    const apiRequest = async (endpoint, method = 'GET', data = null) => {
+        const config = {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        };
+
+        // Add auth token if exists
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            config.headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        // Add body for POST/PUT/PATCH requests
+        if (data && method !== 'GET') {
+            config.body = JSON.stringify(data);
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('API Request failed:', error);
+            throw error;
+        }
+    };
+
+    // Form Validation
+    const validateForm = (formElement) => {
+        formElement.classList.add('was-validated');
+        return formElement.checkValidity();
+    };
+
+    // Show Alert Message
+    const showAlert = (message, type = 'info', container = 'body') => {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+        const containerElement = document.querySelector(container);
+        containerElement.insertBefore(alertDiv, containerElement.firstChild);
+
+        // Auto dismiss after 5 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    };
+
+    // Loading Spinner
+    const showSpinner = (container) => {
+        const spinner = document.createElement('div');
+        spinner.className = 'spinner-container';
+        spinner.innerHTML = `
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
         </div>
-    </footer>
+    `;
+        container.appendChild(spinner);
+    };
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="app.js"></script>
+    const hideSpinner = (container) => {
+        const spinner = container.querySelector('.spinner-container');
+        if (spinner) spinner.remove();
+    };
+
+    // Quick Search Form Handler
+    document.addEventListener('DOMContentLoaded', () => {
+        const quickSearchForm = document.getElementById('quickSearchForm');
+        if (quickSearchForm) {
+            quickSearchForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const searchData = {
+                    from: document.getElementById('searchFrom').value,
+                    to: document.getElementById('searchTo').value,
+                    departDate: document.getElementById('searchDepartDate').value,
+                    returnDate: document.getElementById('searchReturnDate').value,
+                    includeAccommodation: document.getElementById('includeAccommodation').checked
+                };
+
+                // Store search params and redirect to offers page
+                sessionStorage.setItem('searchParams', JSON.stringify(searchData));
+                window.location.href = 'offers.html';
+            });
+        }
+    });
+
+    // Authentication Functions
+    const auth = {
+        login: async (email, password, userType) => {
+            try {
+                const response = await apiRequest('/auth/login/', 'POST', {
+                    email,
+                    password,
+                    user_type: userType
+                });
+
+                if (response.token) {
+                    localStorage.setItem('authToken', response.token);
+                    localStorage.setItem('userType', userType);
+                    localStorage.setItem('userData', JSON.stringify(response.user));
+                    return {success: true};
+                }
+                return {success: false, message: 'Invalid credentials'};
+            } catch (error) {
+                return {success: false, message: error.message};
+            }
+        },
+
+        logout: () => {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userType');
+            localStorage.removeItem('userData');
+            window.location.href = 'index.html';
+        },
+
+        register: async (userData) => {
+            try {
+                const response = await apiRequest('/auth/register/', 'POST', userData);
+                return {success: true, data: response};
+            } catch (error) {
+                return {success: false, message: error.message};
+            }
+        },
+
+        isAuthenticated: () => {
+            return localStorage.getItem('authToken') !== null;
+        },
+
+        getUserType: () => {
+            return localStorage.getItem('userType');
+        },
+
+        getUserData: () => {
+            const data = localStorage.getItem('userData');
+            return data ? JSON.parse(data) : null;
+        }
+    };
+
+    // Social Login Functions
+    const socialLogin = {
+        google: async () => {
+            // Placeholder for Google OAuth
+            console.log('Google login initiated');
+            // In production, this would redirect to Google OAuth
+            window.location.href = `${API_BASE_URL}/auth/google/`;
+        },
+
+        facebook: async () => {
+            // Placeholder for Facebook OAuth
+            console.log('Facebook login initiated');
+            window.location.href = `${API_BASE_URL}/auth/facebook/`;
+        },
+
+        twitter: async () => {
+            // Placeholder for Twitter OAuth
+            console.log('Twitter login initiated');
+            window.location.href = `${API_BASE_URL}/auth/twitter/`;
+        }
+    };
+
+    // Offer Management Functions
+    const offerManager = {
+        loadOffers: async (filters = {}) => {
+            try {
+                const queryParams = new URLSearchParams(filters).toString();
+                const offers = await apiRequest(`/offers/?${queryParams}`);
+                return offers;
+            } catch (error) {
+                console.error('Failed to load offers:', error);
+                return [];
+            }
+        },
+
+        getOfferDetails: async (offerId) => {
+            try {
+                return await apiRequest(`/offers/${offerId}/`);
+            } catch (error) {
+                console.error('Failed to get offer details:', error);
+                return null;
+            }
+        },
+
+        createOffer: async (offerData) => {
+            try {
+                return await apiRequest('/offers/', 'POST', offerData);
+            } catch (error) {
+                console.error('Failed to create offer:', error);
+                throw error;
+            }
+        },
+
+        updateOffer: async (offerId, offerData) => {
+            try {
+                return await apiRequest(`/offers/${offerId}/`, 'PATCH', offerData);
+            } catch (error) {
+                console.error('Failed to update offer:', error);
+                throw error;
+            }
+        },
+
+        deleteOffer: async (offerId) => {
+            try {
+                return await apiRequest(`/offers/${offerId}/`, 'DELETE');
+            } catch (error) {
+                console.error('Failed to delete offer:', error);
+                throw error;
+            }
+        },
+
+        submitForReview: async (offerId) => {
+            try {
+                return await apiRequest(`/offers/${offerId}/submit/`, 'POST');
+            } catch (error) {
+                console.error('Failed to submit offer:', error);
+                throw error;
+            }
+        },
+
+        toggleFavorite: async (offerId) => {
+            try {
+                return await apiRequest(`/offers/${offerId}/favorite/`, 'POST');
+            } catch (error) {
+                console.error('Failed to toggle favorite:', error);
+                throw error;
+            }
+        }
+    };
+
+    // Enquiry Functions
+    const enquiryManager = {
+        createEnquiry: async (offerId, message) => {
+            try {
+                return await apiRequest(`/offers/${offerId}/enquiries/`, 'POST', {message});
+            } catch (error) {
+                console.error('Failed to create enquiry:', error);
+                throw error;
+            }
+        },
+
+        getEnquiries: async (offerId) => {
+            try {
+                return await apiRequest(`/offers/${offerId}/enquiries/`);
+            } catch (error) {
+                console.error('Failed to get enquiries:', error);
+                return [];
+            }
+        },
+
+        replyToEnquiry: async (enquiryId, reply) => {
+            try {
+                return await apiRequest(`/enquiries/${enquiryId}/reply/`, 'POST', {reply});
+            } catch (error) {
+                console.error('Failed to reply to enquiry:', error);
+                throw error;
+            }
+        }
+    };
+
+    // Message Functions
+    const messageManager = {
+        sendMessage: async (recipientId, message) => {
+            try {
+                return await apiRequest('/messages/', 'POST', {
+                    recipient_id: recipientId,
+                    message
+                });
+            } catch (error) {
+                console.error(' Failed to send message:', error);
+                throw error;
+            }
+        }
+    }
+</script>
 </body>
 </html>

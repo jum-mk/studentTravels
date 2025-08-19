@@ -1,10 +1,344 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-</body>
-</html>
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Advertisement - Advertiser{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'advertiser_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active">{% if form.instance.pk %}Edit{% else %}Create{% endif %}Advertisement
+            </li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-{% if form.instance.pk %}pencil{% else %}plus-circle{% endif %}"></i>
+                        {% if form.instance.pk %}Edit{% else %}Create New{% endif %} Advertisement
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if form.instance.pk and form.instance.status %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Current Status:
+                            <strong>
+                                {% if form.instance.status == 'draft' %}Draft{% endif %}
+                                {% if form.instance.status == 'pending' %}Pending Review{% endif %}
+                                {% if form.instance.status == 'approved' %}Approved{% endif %}
+                                {% if form.instance.status == 'rejected' %}Rejected{% endif %}
+                            </strong>
+                            {% if form.instance.status == 'rejected' and form.instance.rejection_feedback %}
+                                <br><small>Feedback: {{ form.instance.rejection_feedback }}</small>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Basic Information -->
+                        <h5 class="border-bottom pb-2 mb-3">Basic Information</h5>
+
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                Title <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Create an attractive title for your travel deal</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                Description <span class="text-danger">*</span>
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Provide detailed information about the travel package</div>
+                        </div>
+
+                        <!-- Images Section -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">Advertisement Images</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Upload Images</label>
+                            <input type="file"
+                                   name="images"
+                                   class="form-control"
+                                   multiple
+                                   accept="image/*"
+                                   id="imageUpload">
+                            <div class="form-text">You can select multiple images. Accepted formats: JPG, PNG, GIF (Max
+                                5MB each)
+                            </div>
+                        </div>
+
+                        <!-- Preview uploaded images -->
+                        <div id="imagePreview" class="row g-2 mb-3"></div>
+
+                        <!-- Existing images (if editing) -->
+                        {% if form.instance.pk and form.instance.images.all %}
+                            <div class="mb-3">
+                                <label class="form-label">Current Images</label>
+                                <div class="row g-2">
+                                    {% for image in form.instance.images.all %}
+                                        <div class="col-md-3">
+                                            <div class="position-relative">
+                                                <img src="{{ image.image.url }}" class="img-fluid rounded"
+                                                     alt="Current image">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1"
+                                                        onclick="if(confirm('Delete this image?')) { document.getElementById('delete-image-{{ image.id }}').checked = true; this.parentElement.style.display='none'; }">
+                                                    <i class="bi bi-x"></i>
+                                                </button>
+                                                <input type="checkbox"
+                                                       name="delete_images"
+                                                       value="{{ image.id }}"
+                                                       id="delete-image-{{ image.id }}"
+                                                       class="d-none">
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Flight Details -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">Flight Details</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.origin_city.id_for_label }}" class="form-label">
+                                    Origin City <span class="text-danger">*</span>
+                                </label>
+                                {{ form.origin_city }}
+                                {% if form.origin_city.errors %}
+                                    <div class="text-danger small">{{ form.origin_city.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.destination_city.id_for_label }}" class="form-label">
+                                    Destination City <span class="text-danger">*</span>
+                                </label>
+                                {{ form.destination_city }}
+                                {% if form.destination_city.errors %}
+                                    <div class="text-danger small">{{ form.destination_city.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.departure_date.id_for_label }}" class="form-label">
+                                    Departure Date & Time <span class="text-danger">*</span>
+                                </label>
+                                {{ form.departure_date }}
+                                {% if form.departure_date.errors %}
+                                    <div class="text-danger small">{{ form.departure_date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.return_date.id_for_label }}" class="form-label">
+                                    Return Date & Time
+                                </label>
+                                {{ form.return_date }}
+                                {% if form.return_date.errors %}
+                                    <div class="text-danger small">{{ form.return_date.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Leave empty for one-way flights</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.flight_duration.id_for_label }}" class="form-label">
+                                    Flight Duration <span class="text-danger">*</span>
+                                </label>
+                                {{ form.flight_duration }}
+                                {% if form.flight_duration.errors %}
+                                    <div class="text-danger small">{{ form.flight_duration.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Format: HH:MM:SS (e.g., 02:30:00 for 2 hours 30 minutes)</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.baggage_allowance.id_for_label }}" class="form-label">
+                                    Baggage Allowance <span class="text-danger">*</span>
+                                </label>
+                                {{ form.baggage_allowance }}
+                                {% if form.baggage_allowance.errors %}
+                                    <div class="text-danger small">{{ form.baggage_allowance.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">e.g., "23kg checked + 7kg carry-on"</div>
+                            </div>
+                        </div>
+
+                        <!-- Pricing -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">Pricing</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.price.id_for_label }}" class="form-label">
+                                    Price per Person ($) <span class="text-danger">*</span>
+                                </label>
+                                {{ form.price }}
+                                {% if form.price.errors %}
+                                    <div class="text-danger small">{{ form.price.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.discount_percentage.id_for_label }}" class="form-label">
+                                    Discount Percentage (%)
+                                </label>
+                                {{ form.discount_percentage }}
+                                {% if form.discount_percentage.errors %}
+                                    <div class="text-danger small">{{ form.discount_percentage.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Student discount percentage (0-100)</div>
+                            </div>
+                        </div>
+
+                        <!-- Accommodation -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">Accommodation</h5>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.includes_accommodation }}
+                                <label class="form-check-label" for="{{ form.includes_accommodation.id_for_label }}">
+                                    This package includes accommodation
+                                </label>
+                            </div>
+                            {% if form.includes_accommodation.errors %}
+                                <div class="text-danger small">{{ form.includes_accommodation.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3" id="holiday-duration-container" style="display: none;">
+                            <label for="{{ form.holiday_duration.id_for_label }}" class="form-label">
+                                Holiday Duration (days)
+                            </label>
+                            {{ form.holiday_duration }}
+                            {% if form.holiday_duration.errors %}
+                                <div class="text-danger small">{{ form.holiday_duration.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Number of days accommodation is included</div>
+                        </div>
+
+                        <!-- Advertisement Settings -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">Advertisement Settings</h5>
+
+                        <div class="mb-3">
+                            <label for="{{ form.expires_at.id_for_label }}" class="form-label">
+                                Advertisement Expiry Date <span class="text-danger">*</span>
+                            </label>
+                            {{ form.expires_at }}
+                            {% if form.expires_at.errors %}
+                                <div class="text-danger small">{{ form.expires_at.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">The date when this advertisement will no longer be visible</div>
+                        </div>
+
+                        <!-- Non-field errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors.0 }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" name="action" value="save" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save as Draft
+                            </button>
+                            <button type="submit" name="action" value="submit" class="btn btn-success">
+                                <i class="bi bi-send"></i> Save & Submit for Review
+                            </button>
+                            <a href="{% url 'advertiser_dashboard' %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> After submission, your advertisement will be reviewed by our
+                            moderation team before going live.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Image preview functionality
+        document.getElementById('imageUpload').addEventListener('change', function (e) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+
+            const files = Array.from(e.target.files);
+
+            files.forEach((file, index) => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-3';
+                        col.innerHTML = `
+                    <div class="position-relative">
+                        <img src="${e.target.result}" class="img-fluid rounded" alt="Preview">
+                        <small class="d-block text-truncate">${file.name}</small>
+                    </div>
+                `;
+                        preview.appendChild(col);
+                    };
+
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        // Show/hide holiday duration based on accommodation checkbox
+        const accommodationCheckbox = document.getElementById('{{ form.includes_accommodation.id_for_label }}');
+        const holidayDurationContainer = document.getElementById('holiday-duration-container');
+
+        function toggleHolidayDuration() {
+            if (accommodationCheckbox.checked) {
+                holidayDurationContainer.style.display = 'block';
+            } else {
+                holidayDurationContainer.style.display = 'none';
+            }
+        }
+
+        // Initialize on page load
+        toggleHolidayDuration();
+
+        // Add event listener
+        accommodationCheckbox.addEventListener('change', toggleHolidayDuration);
+
+        // Form validation enhancement
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const action = e.submitter.value;
+            if (action === 'submit') {
+                if (!confirm('Are you sure you want to submit this advertisement for review?')) {
+                    e.preventDefault();
+                }
+            }
+        });
+    </script>
+{% endblock %}

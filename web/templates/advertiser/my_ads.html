@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h1 class="mb-4">My Advertisements</h1>
+        {% if advertisements %}
+            <div class="list-group">
+                {% for ad in advertisements %}
+                    <a href="{% url 'advertisement_detail' ad.pk %}" class="list-group-item list-group-item-action">
+                        <h5 class="mb-1">{{ ad.title }}</h5>
+                        <p class="mb-1">Status: {{ ad.status|title }}</p>
+                        <small>Created on: {{ ad.created_at|date:"F j, Y, g:i a" }}</small>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">You have no advertisements yet.</p>
+        {% endif %}
+    </div>
+{% endblock %}
